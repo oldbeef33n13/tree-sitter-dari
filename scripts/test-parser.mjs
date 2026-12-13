@@ -54,6 +54,19 @@ for (const [text, capture] of [
  ['data','attribute'], ['b','variable.other.member'], ['ctx','variable.definition'],
 ]) assert(captures.some(c => c.text === text && c.capture === capture), text + ': ' + capture);
 for (const text of ['Answer', 'Table']) assert(!captures.some(c => c.text === text && c.capture === 'tag'), text + ' must be a component');
+
+const interaction = run(['query', 'queries/highlights.scm', 'test/examples/interaction.dari']);
+assert.equal(interaction.status, 0, interaction.stderr);
+for (const [text, capture] of [
+ ['interaction','function.macro'], ['on','keyword'], ['cpu','variable.other.member'],
+ ['in','keyword'], ['trend','variable'], ['by','attribute'], ['target','attribute'],
+ ['to','attribute'], ['via','attribute'], ['mode','attribute'], ['label','variable.other.member'],
+ ...['prefer','only','off'].map(value => [value,'constant.builtin']),
+ ...['drill_down','drill_path','filter','open_profile','navigate','action'].map(name => [name,'function.call']),
+]) assert(interaction.stdout.split('\n').some(line => line.includes(' - '+capture+',') && line.endsWith('text: `'+text+'`')), text + ': ' + capture);
+const actions = run(['query', 'queries/textobjects.scm', 'test/examples/interaction.dari']);
+assert.equal(actions.status, 0, actions.stderr);
+assert.equal((actions.stdout.match(/entry\.inside[^\n]*text: `(?:drill_down|drill_path|filter|open_profile|navigate|action)\(/g) ?? []).length, 6);
 const branches = run(['query', 'queries/textobjects.scm', 'test/examples/highlight-roles.dari']);
 assert.equal(branches.status, 0, branches.stderr);
 assert.match(branches.stdout, /class.inside[^\n]*text: `\[p \["no"\]\]`/);

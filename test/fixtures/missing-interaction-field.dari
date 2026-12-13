@@ -1,0 +1,1 @@
+interaction! { on daily.label { filter(target: details); } }

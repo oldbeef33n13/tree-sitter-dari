@@ -1,0 +1,1 @@
+interaction! { on daily.cpu { open_profile(mode: fallback); } }
