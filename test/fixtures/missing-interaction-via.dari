@@ -1,0 +1,1 @@
+interaction! { on daily.label { navigate(to: demo::Site); } }

@@ -15,6 +15,8 @@ data rows = query_remote! {
 answer tree! {Answer [Table(data = rows)]};
 ```
 
+顶层 `interaction!` 使用 `on 来源.字段` 声明动作。可加 `in 视图名` 限定同一数据源中的某个组件，名称对应组件的 `view="视图名"`。支持 `drill_down`、`drill_path`、`filter`、`open_profile`、`navigate` 和 `action`，可用 `mode` 指定 `prefer`、`only` 或 `off`。完整语法见[交互示例](test/examples/interaction.dari)。示例中的 `demo` 符号只用于语法测试。检查器负责验证来源、字段和目标，执行端确认可用动作。
+
 ## 验证
 
 ```sh

@@ -1,0 +1,3 @@
+interaction! {
+  on daily.cpu { drill_down(by: "demo::DeviceKpi"); }
+}

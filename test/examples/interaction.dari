@@ -1,0 +1,30 @@
+data daily = query_remote! {
+  from(demo::DeviceKpi).as!(k)
+    |> project({label: k.name, cpu: k.cpu_usage})
+    |> order_by(desc(k.cpu_usage)) |> top(2)
+};
+data labels = [{value: "router", label: "路由器"}];
+answer tree! { Answer [
+  LineChart(view="trend", data=daily, spec={
+    x: $.label, value: $.cpu,
+    value_labels: {label: $.label.lookup!(labels) |> unwrap_or("其他")}
+  }),
+  LineChart(view="breakdown", data=daily, spec={x: $.label, value: $.cpu}),
+  Table(view="details", data=daily)
+] };
+interaction! {
+  on daily.cpu in trend {
+    drill_down(by: demo::DeviceKpi, mode: prefer);
+  }
+  on daily.cpu in breakdown {
+    drill_path(by: [demo::Site, demo::DeviceKpi], mode: only);
+  }
+  on daily.label {
+    filter(target: details.label);
+  }
+  on daily.label in details {
+    open_profile();
+    navigate(to: demo::Site, via: demo::DeviceSite);
+    action(demo::current_alarms, mode: off);
+  }
+}
